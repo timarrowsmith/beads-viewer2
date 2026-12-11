@@ -2,7 +2,7 @@
 
 A web interface for humans to interact with [Beads](https://github.com/steveyegge/beads) - the dependency-aware issue tracker made for agents.
 
-> **🔖 Version Compatibility:** Built for Beads CLI **v0.9.6**
+> **🔖 Version Compatibility:** Built for Beads CLI **v1.3.4**
 > If you're using a newer version of Beads, some features may not work as expected. Please check for updates or [open an issue](https://github.com/timarrowsmith/beads-viewer2/issues).
 
 <p align="center">

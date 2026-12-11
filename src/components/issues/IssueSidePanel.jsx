@@ -7,6 +7,7 @@ const statusColors = {
 	open: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
 	in_progress: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
 	blocked: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+	deferred: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
 	closed: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
 };
 
@@ -39,7 +40,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 				title: "",
 				description: "",
 				status: "open",
-				priority: 3,
+				priority: 2,
 				issue_type: "task",
 			});
 			setIsEditing(true);
@@ -109,28 +110,34 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 	};
 
 	const handleAddDependency = () => {
-		if (!newDependencyId.trim() || !editedIssue || !issue) {return;}
+		const trimmedId = newDependencyId.trim();
+		if (!trimmedId || !editedIssue) {return;}
+
+		if (issue && trimmedId === issue.id) {
+			setError("An issue cannot depend on itself");
+			return;
+		}
 
 		// Check if dependency already exists
 		const existingDeps = editedIssue.dependencies || [];
-		if (existingDeps.some(d => d.depends_on_id === newDependencyId.trim())) {
+		if (existingDeps.some(d => d.depends_on_id === trimmedId)) {
 			setError("Dependency already exists");
 			return;
 		}
 
 		// Check if the target issue exists
-		const targetIssue = issues.find(i => i.id === newDependencyId.trim());
+		const targetIssue = issues.find(i => i.id === trimmedId);
 		if (!targetIssue) {
-			setError(`Issue ${newDependencyId.trim()} not found`);
+			setError(`Issue ${trimmedId} not found`);
 			return;
 		}
 
 		const newDep = {
-			issue_id: issue.id,
-			depends_on_id: newDependencyId.trim(),
+			issue_id: issue ? issue.id : "new",
+			depends_on_id: trimmedId,
 			type: newDependencyType,
 			created_at: new Date().toISOString(),
-			created_by: "system", // User authentication not implemented yet
+			created_by: "system",
 		};
 
 		setEditedIssue({
@@ -227,6 +234,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 									<option value="open">Open</option>
 									<option value="in_progress">In Progress</option>
 									<option value="blocked">Blocked</option>
+									<option value="deferred">Deferred</option>
 									<option value="closed">Closed</option>
 								</select>
 							) : (
@@ -330,7 +338,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 									<input
 										type="text"
 										value={editedIssue.assignee || ""}
-										onChange={(e) => setEditedIssue({ ...editedIssue, assignee: e.target.value || undefined })}
+										onChange={(e) => setEditedIssue({ ...editedIssue, assignee: e.target.value })}
 										className="w-full px-2 py-1 text-sm border rounded"
 										placeholder="Unassigned"
 									/>
@@ -348,7 +356,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 									<textarea
 										rows={4}
 										value={editedIssue.description || ""}
-										onChange={(e) => setEditedIssue({ ...editedIssue, description: e.target.value || undefined })}
+										onChange={(e) => setEditedIssue({ ...editedIssue, description: e.target.value })}
 										className="w-full px-3 py-2 text-sm border rounded"
 										placeholder="Detailed description"
 									/>
@@ -368,7 +376,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 									<textarea
 										rows={3}
 										value={editedIssue.design || ""}
-										onChange={(e) => setEditedIssue({ ...editedIssue, design: e.target.value || undefined })}
+										onChange={(e) => setEditedIssue({ ...editedIssue, design: e.target.value })}
 										className="w-full px-3 py-2 text-sm border rounded"
 										placeholder="Design notes"
 									/>
@@ -388,7 +396,7 @@ export function IssueSidePanel({ issueId, onClose, onNavigate, defaultEditMode =
 									<textarea
 										rows={3}
 										value={editedIssue.acceptance_criteria || ""}
-										onChange={(e) => setEditedIssue({ ...editedIssue, acceptance_criteria: e.target.value || undefined })}
+										onChange={(e) => setEditedIssue({ ...editedIssue, acceptance_criteria: e.target.value })}
 										className="w-full px-3 py-2 text-sm border rounded"
 										placeholder="Definition of done"
 									/>

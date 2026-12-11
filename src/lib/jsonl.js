@@ -43,7 +43,7 @@ export function getReadyIssues(issues) {
 		// Check if any blocking dependencies are still open
 		return !blockingDeps.some(dep => {
 			const blocker = issues.find(i => i.id === dep.depends_on_id);
-			return blocker && ["open", "in_progress", "blocked"].includes(blocker.status);
+			return blocker && blocker.status !== "closed";
 		});
 	});
 }
@@ -59,7 +59,7 @@ export function getBlockedIssues(issues) {
 
 		return blockingDeps.some(dep => {
 			const blocker = issues.find(i => i.id === dep.depends_on_id);
-			return blocker && ["open", "in_progress", "blocked"].includes(blocker.status);
+			return blocker && blocker.status !== "closed";
 		});
 	});
 }

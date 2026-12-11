@@ -148,11 +148,16 @@ export function KanbanBoard() {
 			open: [],
 			in_progress: [],
 			blocked: [],
+			deferred: [],
 			closed: [],
 		};
 
 		issues.forEach(issue => {
-			groups[issue.status].push(issue);
+			if (groups[issue.status]) {
+				groups[issue.status].push(issue);
+			} else {
+				groups.open.push(issue);
+			}
 		});
 
 		return groups;
@@ -219,6 +224,9 @@ export function KanbanBoard() {
 					<Column status="open" issues={groupedIssues.open} onIssueClick={setSelectedIssueId} />
 					<Column status="in_progress" issues={groupedIssues.in_progress} onIssueClick={setSelectedIssueId} />
 					<Column status="blocked" issues={groupedIssues.blocked} onIssueClick={setSelectedIssueId} />
+					{groupedIssues.deferred.length > 0 && (
+						<Column status="deferred" issues={groupedIssues.deferred} onIssueClick={setSelectedIssueId} />
+					)}
 					<Column status="closed" issues={groupedIssues.closed} onIssueClick={setSelectedIssueId} />
 				</div>
 

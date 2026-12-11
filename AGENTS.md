@@ -6,7 +6,7 @@ This file provides guidance to agents when working with code in this repository.
 
 **Beads Viewer 2** is a standalone web application that provides a modern React-based interface for the [Beads](https://github.com/steveyegge/beads) dependency-aware issue tracker CLI. It's designed to work alongside the Beads CLI by shelling out to `bd` commands for all data operations.
 
-**Version Compatibility**: Built and tested with Beads CLI v0.9.6. If working with a newer version of Beads, verify compatibility and update integration code as needed.
+**Version Compatibility**: Compatible with Beads CLI v1.3.4 (embedded Dolt storage).
 
 **Key Principle**: This is a companion tool to the Beads CLI, not a replacement. Both can be used simultaneously and they stay in sync through the shared `.beads/` directory.
 
